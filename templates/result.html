@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Detection Results — VisionDetect AI{% endblock %}
+
+{% block content %}
+<section class="results-page">
+
+    <div class="results-header">
+        <div>
+            <h1>Detection Results</h1>
+            <p class="results-meta">
+                {% if from_history %}Viewing saved result &middot; {% endif %}
+                {{ record.timestamp }} &middot; Inference time: {{ record.inference_time_ms }} ms
+            </p>
+        </div>
+        <a href="{{ url_for('index') }}" class="btn-secondary">+ New Detection</a>
+    </div>
+
+    <div class="summary-cards">
+        <div class="summary-card highlight">
+            <span class="summary-num">{{ record.object_count }}</span>
+            <span class="summary-label">Objects Detected</span>
+        </div>
+        <div class="summary-card">
+            <span class="summary-num">{{ record.detections|map(attribute='label')|unique|list|length }}</span>
+            <span class="summary-label">Unique Classes</span>
+        </div>
+        <div class="summary-card">
+            <span class="summary-num">
+                {% if record.detections %}{{ (record.detections|map(attribute='confidence')|sum / record.detections|length)|round(1) }}%{% else %}—{% endif %}
+            </span>
+            <span class="summary-label">Avg. Confidence</span>
+        </div>
+        <div class="summary-card">
+            <span class="summary-num">{{ record.inference_time_ms }}<small>ms</small></span>
+            <span class="summary-label">Inference Time</span>
+        </div>
+    </div>
+
+    <div class="image-compare-grid">
+        <div class="image-panel">
+            <h3>Original Image</h3>
+            <div class="image-frame">
+                <img src="{{ url_for('static', filename=record.upload_path.split('static/')[-1]) }}" alt="Original uploaded image">
+            </div>
+        </div>
+        <div class="image-panel">
+            <h3>Processed Image <span class="tag-detected">Detections Drawn</span></h3>
+            <div class="image-frame">
+                <img src="{{ url_for('static', filename=record.result_path.split('static/')[-1]) }}" alt="Processed image with bounding boxes">
+            </div>
+            <a href="{{ url_for('static', filename=record.result_path.split('static/')[-1]) }}" download class="btn-secondary btn-small">⬇ Download Result</a>
+        </div>
+    </div>
+
+    <div class="detections-table-wrap">
+        <h3>Detected Objects ({{ record.object_count }})</h3>
+        {% if record.detections %}
+        <table class="detections-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Label</th>
+                    <th>Confidence</th>
+                    <th>Bounding Box (x1, y1, x2, y2)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for det in record.detections %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td><span class="label-chip">{{ det.label }}</span></td>
+                    <td>
+                        <div class="confidence-bar-wrap">
+                            <div class="confidence-bar" style="width: {{ det.confidence }}%;"></div>
+                            <span class="confidence-text">{{ det.confidence }}%</span>
+                        </div>
+                    </td>
+                    <td class="mono">[{{ det.box[0] }}, {{ det.box[1] }}, {{ det.box[2] }}, {{ det.box[3] }}]</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty-msg">No objects were detected in this image. Try a different image or check lighting/clarity.</p>
+        {% endif %}
+    </div>
+
+</section>
+{% endblock %}

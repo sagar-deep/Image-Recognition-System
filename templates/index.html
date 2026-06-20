@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Detect Objects — VisionDetect AI{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-text">
+        <span class="badge">COMPUTER VISION SYSTEM</span>
+        <h1>AI-Based Object<br>Detection System</h1>
+        <p class="hero-sub">
+            Upload an image and detect multiple objects with real-time 
+            classification, confidence scoring, and bounding box visualization.
+        </p>
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <span class="hero-stat-label">Object Detection</span>
+            </div>
+            <div class="hero-stat">
+                <span class="hero-stat-label">Real-Time Inference</span>
+            </div>
+            <div class="hero-stat">
+
+                <span class="hero-stat-label">Multi-Object Recognition</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="upload-section">
+    <form action="{{ url_for('detect') }}" method="POST" enctype="multipart/form-data" id="upload-form">
+        <div class="dropzone" id="dropzone">
+            <input type="file" name="image" id="file-input" accept=".png,.jpg,.jpeg,.bmp,.webp" hidden required>
+
+            <div class="dropzone-content" id="dropzone-content">
+                <div class="upload-icon">⬆</div>
+                <h3>Drag &amp; drop an image here</h3>
+                <p>or <span class="browse-link">browse your files</span></p>
+                <span class="file-hint">Supports PNG, JPG, JPEG, BMP, WEBP — Max 16MB</span>
+            </div>
+
+            <div class="preview-content" id="preview-content" style="display:none;">
+                <img id="preview-image" src="" alt="Preview">
+                <div class="preview-info">
+                    <span id="preview-filename"></span>
+                    <button type="button" id="remove-preview" class="remove-btn">Remove</button>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="submit-btn" disabled>
+            <span class="btn-icon">⚡</span> Run Object Detection
+        </button>
+    </form>
+
+    <div class="spinner-overlay" id="spinner-overlay">
+        <div class="spinner"></div>
+        <p>Running YOLO11 inference&hellip;</p>
+    </div>
+</section>
+
+<section class="how-it-works">
+    <h2>How It Works</h2>
+    <div class="steps-grid">
+        <div class="step-card">
+            <span class="step-num">01</span>
+            <h4>Upload</h4>
+            <p>Select or drag an image into the dropzone. Flask securely stores the original file.</p>
+        </div>
+        <div class="step-card">
+            <span class="step-num">02</span>
+            <h4>Detect</h4>
+            <p>The YOLO11 model (Ultralytics) analyzes pixels and predicts object classes &amp; locations.</p>
+        </div>
+        <div class="step-card">
+            <span class="step-num">03</span>
+            <h4>Annotate</h4>
+            <p>OpenCV draws bounding boxes, class labels, and confidence scores onto the image.</p>
+        </div>
+        <div class="step-card">
+            <span class="step-num">04</span>
+            <h4>Review</h4>
+            <p>View results instantly and revisit any past detection from the History page.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

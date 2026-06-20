@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Detection History — VisionDetect AI{% endblock %}
+
+{% block content %}
+<section class="history-page">
+
+    <div class="results-header">
+        <div>
+            <h1>Detection History</h1>
+            <p class="results-meta">Browse and review previously processed object detection results..</p>
+        </div>
+        {% if records %}
+        <form action="{{ url_for('clear_history') }}" method="POST" onsubmit="return confirm('Clear all detection history? This cannot be undone.');">
+            <button type="submit" class="btn-danger">🗑 Clear History</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="summary-cards">
+        <div class="summary-card highlight">
+            <span class="summary-num">{{ total_runs }}</span>
+            <span class="summary-label">Total Detections Run</span>
+        </div>
+        <div class="summary-card">
+            <span class="summary-num">{{ total_objects }}</span>
+            <span class="summary-label">Total Objects Found</span>
+        </div>
+    </div>
+
+    {% if records %}
+    <div class="history-grid">
+        {% for record in records %}
+        <a href="{{ url_for('history_detail', record_id=record.id) }}" class="history-card">
+            <div class="history-thumb">
+                <img src="{{ url_for('static', filename=record.result_path.split('static/')[-1]) }}" alt="{{ record.original_filename }}">
+                <span class="history-count-badge">{{ record.object_count }} obj</span>
+            </div>
+            <div class="history-card-body">
+                <h4>{{ record.original_filename }}</h4>
+                <p class="history-date">{{ record.timestamp }}</p>
+                {% set unique_labels = record.detections|map(attribute='label')|unique|list %}
+                <div class="history-labels">
+                    {% for label in unique_labels[:4] %}
+                        <span class="mini-chip">{{ label }}</span>
+                    {% endfor %}
+                    {% if unique_labels|length > 4 %}
+                        <span class="mini-chip mini-chip-more">+{{ unique_labels|length - 4 }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">🗂</div>
+        <h3>No detection history yet</h3>
+        <p>Run your first detection to see it appear here.</p>
+        <a href="{{ url_for('index') }}" class="btn-primary">Go to Detect Page</a>
+    </div>
+    {% endif %}
+
+</section>
+{% endblock %}

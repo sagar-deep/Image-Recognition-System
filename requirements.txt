@@ -1,0 +1,15 @@
+# ============================================================
+# Image Recognition System — Python Dependencies
+# ============================================================
+# Install all dependencies with:
+#   pip install -r requirements.txt
+#
+# Tested with Python 3.9 – 3.13
+
+flask>=2.3.0
+tensorflow>=2.21.0       # TensorFlow/Keras framework
+opencv-python>=4.8.0     # image analysis (dimensions, channels, brightness)
+pillow>=10.0.0           # image loading for Keras preprocessing
+numpy>=1.24.0            # numerical operations
+werkzeug>=2.3.0          # secure_filename, file-serving (installed with Flask)
+ultralytics>=8.4.0       # provides YOLO11 object detection model and pretrained weights

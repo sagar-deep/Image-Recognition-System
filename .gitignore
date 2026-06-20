@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+env/
+*.egg-info/
+
+# YOLO model weights (auto-downloaded on first run)
+*.pt
+
+# Uploaded / generated content (keep folder structure via .gitkeep)
+static/uploads/*
+!static/uploads/.gitkeep
+static/results/*
+!static/results/.gitkeep
+
+# Detection history (will be created fresh)
+history/detection_history.json
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
